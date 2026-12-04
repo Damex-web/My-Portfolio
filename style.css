@@ -352,6 +352,13 @@ body {
   object-fit: cover;
   border-radius: 50%;
   z-index: 2;
+  filter: url("#avatar-flow");
+}
+.avatar-filter-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 .blue-dot {
   position: absolute;

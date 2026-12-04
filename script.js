@@ -77,6 +77,89 @@ sections.forEach(function (s) {
   spy.observe(s);
 });
 
+/* AVATAR FLOW EFFECT */
+const avatarWrapper = document.querySelector(".image-wrapper");
+const avatarDisplacement = document.getElementById("avatar-flow-displacement");
+const avatarNoise = document.getElementById("avatar-flow-noise");
+const supportsAvatarHover = window.matchMedia(
+  "(hover: hover) and (pointer: fine)",
+).matches;
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
+
+if (supportsAvatarHover && !prefersReducedMotion) {
+  let pointerInsideAvatar = false;
+  let previousX = 0;
+  let previousY = 0;
+  let previousTime = 0;
+  let pointerSpeed = 0;
+  let displacement = 0;
+  let animationFrame;
+
+  function animateAvatarFlow() {
+    const targetDisplacement = pointerInsideAvatar ? 12 + pointerSpeed * 20 : 0;
+    displacement += (targetDisplacement - displacement) * 0.12;
+    pointerSpeed *= 0.88;
+
+    avatarDisplacement.setAttribute("scale", displacement.toFixed(2));
+
+    if (
+      Math.abs(targetDisplacement - displacement) > 0.1 ||
+      (!pointerInsideAvatar && displacement > 0.1)
+    ) {
+      animationFrame = window.requestAnimationFrame(animateAvatarFlow);
+    } else {
+      animationFrame = undefined;
+      if (!pointerInsideAvatar) {
+        displacement = 0;
+        avatarDisplacement.setAttribute("scale", "0");
+      }
+    }
+  }
+
+  function startAvatarFlow() {
+    if (animationFrame === undefined) {
+      animationFrame = window.requestAnimationFrame(animateAvatarFlow);
+    }
+  }
+
+  avatarWrapper.addEventListener("pointerenter", function (event) {
+    pointerInsideAvatar = true;
+    previousX = event.clientX;
+    previousY = event.clientY;
+    previousTime = performance.now();
+    startAvatarFlow();
+  });
+
+  avatarWrapper.addEventListener("pointermove", function (event) {
+    const bounds = avatarWrapper.getBoundingClientRect();
+    const now = performance.now();
+    const elapsed = Math.max(now - previousTime, 1);
+    const deltaX = event.clientX - previousX;
+    const deltaY = event.clientY - previousY;
+
+    const pointerX = (event.clientX - bounds.left) / bounds.width;
+    const pointerY = (event.clientY - bounds.top) / bounds.height;
+    pointerSpeed = Math.min(Math.hypot(deltaX, deltaY) / elapsed, 1.5);
+    previousX = event.clientX;
+    previousY = event.clientY;
+    previousTime = now;
+
+    avatarNoise.setAttribute(
+      "baseFrequency",
+      `${(0.008 + pointerX * 0.008).toFixed(4)} ${(0.008 + pointerY * 0.008).toFixed(4)}`,
+    );
+    startAvatarFlow();
+  });
+
+  avatarWrapper.addEventListener("pointerleave", function () {
+    pointerInsideAvatar = false;
+    pointerSpeed = 0;
+    startAvatarFlow();
+  });
+}
+
 /* PROJECT FILTER */
 const filterBtns = document.querySelectorAll(".filter-btn");
 const cards = document.querySelectorAll(".project-card");
