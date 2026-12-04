@@ -843,6 +843,10 @@ footer p {
   font-size: 20px;
   margin-bottom: 8px;
 }
+small {
+  color: var(--color-text-subtle);
+  font-size: 13px;
+}
 .project-card p {
   color: var(--color-text-secondary);
   line-height: 1.6;
